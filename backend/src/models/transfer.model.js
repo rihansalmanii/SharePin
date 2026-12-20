@@ -38,4 +38,5 @@ const transferSchema = new Schema({
     }
 }, { timestamps: true })
 
-const Transfer = mongoose.model("Transfer", transferSchema)
+export const Transfer = mongoose.model("Transfer", transferSchema)
+
