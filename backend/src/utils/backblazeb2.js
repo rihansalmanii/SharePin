@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, GetObjectCommand, } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, } from "@aws-sdk/client-s3";
 import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 import { v4 as uuid } from "uuid";
@@ -47,6 +47,25 @@ const uploadOnB2 = async (file) => {
     }
 }
 
+const deleteFromB2 = async(fileKey) => {
+
+    try {
+        const command = new DeleteObjectCommand({
+            Bucket: process.env.BUCKET_NAME,
+            Key: fileKey
+        })
+
+        const response = await s3.send(command)
+
+        return response
+
+    } catch (error) {
+        console.log(error?.message || "b2 file deletion failed")
+        throw error
+    }
+
+}
+
 const getDownloadURL = async (fileKey, exepiresInSeconds = 300) => {
     try {
         const command = new GetObjectCommand({
@@ -65,4 +84,4 @@ const getDownloadURL = async (fileKey, exepiresInSeconds = 300) => {
 }
 
 
-export {uploadOnB2, getDownloadURL}
+export {uploadOnB2, deleteFromB2, getDownloadURL}
