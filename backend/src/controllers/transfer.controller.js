@@ -1,7 +1,7 @@
 import { ApiError } from "../utils/ApiError.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 import { asyncHandler } from "../utils/asyncHandler.js"
-import { getDownloadURL, uploadOnB2 } from "../utils/backblazeb2.js"
+import { deleteFromB2, getDownloadURL, uploadOnB2 } from "../utils/backblazeb2.js"
 import { generateValidPin } from "../utils/generateValidPin.js"
 import { Transfer } from "../models/transfer.model.js"
 
@@ -24,7 +24,7 @@ const uploadFile = asyncHandler(async(req, res) => {
         fileType: file.mimetype,
         connectionExpiresAt: new Date(Date.now() + 10 * 60 * 1000)
     })
-    console.log()
+    
 
     res.status(200).json(new ApiResponse(200, {newTransfer}, "file uploaded successfully"))
 })
@@ -69,6 +69,41 @@ const recieveFile = asyncHandler(async(req, res) => {
 
     res.status(200).json(new ApiResponse(200, {data, downloadLink}, "file recieved successfully"))
 
+})
+
+
+const deleteExpiredConnection = asyncHandler(async(req, res) => {
+    // get the code
+    // get the transfer to that pin
+    // verify the transfer
+    // delete the transfer - mongodb data
+    // delete data from backblaze
+
+    const {code}=  req.params
+
+    if(!code) {
+        throw new ApiError(400, "Code is required")
+    }
+
+    const transfer = await Transfer.findOne({
+        code,
+        status: "waiting",
+        connectionExpiresAt: {$lte: new Date()}
+    })
+
+    if(!transfer) {
+        throw new ApiError(400, "Invalid Code")
+    }
+
+    const deletionResponse = await deleteFromB2(transfer.fileKey)
+
+    await Transfer.findByIdAndDelete(transfer._id)
+
+    return res.status(200).json(new ApiResponse(
+        200,
+        {},
+        "Connection deleted successfully"
+    ))
 })
 
 
