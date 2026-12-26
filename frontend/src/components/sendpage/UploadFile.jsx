@@ -1,13 +1,91 @@
-import React from 'react'
+import React from "react";
+import { useEffect } from "react";
+import { useState } from "react";
+
+import { MdOutlineCloudUpload } from "react-icons/md";
+import { uploadFile } from "../../api/fileApi";
 
 const UploadFile = () => {
-  return (
-    <div className='p-10 h-screen'>
-       <div className='bg-amber-100 w-full h-[50%] rounded-lg'>
-         <input type="file" />
-       </div>
-    </div>
-  )
-}
 
-export default UploadFile
+  
+
+  const [file, setFile] = useState(null)
+
+  const [isUploading, setIsUploading] = useState(false)
+
+  const handleFileUpload = async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData()
+
+    const selectedFile = e.target.files[0]
+
+    if(selectedFile.size > 104,857,600) {
+      console.log("file size exceeds")
+      return;
+    }
+
+    console.log(selectedFile)
+    setFile(selectedFile)
+    formData.append("file", selectedFile)
+    setIsUploading(true)
+
+    try {
+      const uploadResponse = await uploadFile(formData)
+      console.log(uploadResponse)
+      setIsUploading(false)
+
+    } catch(err) {
+      console.log(err?.message || "upload failed from frontend")
+    } finally {
+      setIsUploading(false)
+      console.log("uploaded!")
+    }
+  }
+
+  if(isUploading) {
+    console.log("uploading...")
+  }
+
+
+
+  return (
+    <div className="p-10 h-screen ">
+      <div className="border border-dashed border-black/30 w-full h-fit py-8 rounded-lg">
+        <label htmlFor="fileUpload" className="w-[90%] h-[80%] mx-auto flex items-center justify-center flex-col">
+          <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="60"
+          height="60"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#7d67ff"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="lucide lucide-cloud-upload preview-icon"
+        >
+          <path d="M12 13v8" />
+          <path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742" />
+          <path d="m9 16 3-3 3 3" />
+        </svg>
+
+        <p className="font-semibold text-md">Choose a file or drag and drop</p>
+        <p className="text-gray-400 text-sm">max file size: 100MB</p>
+
+        <div className="w-1/2 bg-[#7d67ff] text-white text-center rounded-full mt-7 py-1 cursor-pointer">
+          Upload File
+        </div>
+
+        </label>
+
+        <input id="fileUpload" type="file" hidden onChange={(e) => handleFileUpload(e)} />
+      </div>
+      <div>
+        
+      </div>
+    </div>
+  );
+};
+
+export default UploadFile;
