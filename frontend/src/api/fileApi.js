@@ -2,10 +2,10 @@ import axios from "axios";
 import { api } from "./api";
 
 
-const uploadFile = async(file) => {
+const uploadFile = async(formData, onUploadProgress) => {
     try {
-        console.log(file)
-        const response = await axios.post(`${api}/upload`, file)
+        console.log(formData)
+        const response = await axios.post(`${api}/upload`, formData, {onUploadProgress})
 
         return response?.data;
     } catch(err) {

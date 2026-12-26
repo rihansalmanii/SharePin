@@ -4,86 +4,99 @@ import { useState } from "react";
 
 import { MdOutlineCloudUpload } from "react-icons/md";
 import { uploadFile } from "../../api/fileApi";
+import ProgressBar from "./ProgressBar";
 
 const UploadFile = () => {
-
-  
-
-  const [file, setFile] = useState(null)
-
-  const [isUploading, setIsUploading] = useState(false)
+  const [file, setFile] = useState(null);
+  const [progress, setProgress] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleFileUpload = async (e) => {
     e.preventDefault();
 
-    const formData = new FormData()
+    const formData = new FormData();
 
-    const selectedFile = e.target.files[0]
+    const selectedFile = e.target.files[0];
+    console.log(selectedFile.size);
 
-    if(selectedFile.size > 104,857,600) {
-      console.log("file size exceeds")
+    if (selectedFile.size > 104857600) {
+      console.log("file size exceeds");
+      setFile(null);
       return;
     }
 
-    console.log(selectedFile)
-    setFile(selectedFile)
-    formData.append("file", selectedFile)
-    setIsUploading(true)
+    console.log(selectedFile);
+    setFile(selectedFile);
+    formData.append("file", selectedFile);
+    setIsUploading(true);
+    setProgress(0);
 
     try {
-      const uploadResponse = await uploadFile(formData)
-      console.log(uploadResponse)
-      setIsUploading(false)
-
-    } catch(err) {
-      console.log(err?.message || "upload failed from frontend")
+      const uploadResponse = await uploadFile(formData, (progressEvent) => {
+        const percentage = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total,
+        );
+        setProgress(percentage);
+      });
+      console.log(uploadResponse);
+      setIsUploading(false);
+    } catch (err) {
+      console.log(err?.message || "upload failed from frontend");
     } finally {
-      setIsUploading(false)
-      console.log("uploaded!")
+      setIsUploading(false);
+      console.log("uploaded!");
     }
+  };
+
+  if (isUploading) {
+    console.log("uploading...", progress);
   }
-
-  if(isUploading) {
-    console.log("uploading...")
-  }
-
-
 
   return (
     <div className="p-10 h-screen ">
       <div className="border border-dashed border-black/30 w-full h-fit py-8 rounded-lg">
-        <label htmlFor="fileUpload" className="w-[90%] h-[80%] mx-auto flex items-center justify-center flex-col">
-          <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="60"
-          height="60"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#7d67ff"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="lucide lucide-cloud-upload preview-icon"
+        <label
+          htmlFor="fileUpload"
+          className="w-[90%] h-[80%] mx-auto flex items-center justify-center flex-col"
         >
-          <path d="M12 13v8" />
-          <path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742" />
-          <path d="m9 16 3-3 3 3" />
-        </svg>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="60"
+            height="60"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#7d67ff"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="lucide lucide-cloud-upload preview-icon"
+          >
+            <path d="M12 13v8" />
+            <path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742" />
+            <path d="m9 16 3-3 3 3" />
+          </svg>
 
-        <p className="font-semibold text-md">Choose a file or drag and drop</p>
-        <p className="text-gray-400 text-sm">max file size: 100MB</p>
+          <p className="font-semibold text-md">
+            Choose a file or drag and drop
+          </p>
+          <p className="text-gray-400 text-sm">max file size: 100MB</p>
 
-        <div className="w-1/2 bg-[#7d67ff] text-white text-center rounded-full mt-7 py-1 cursor-pointer">
-          Upload File
-        </div>
-
+          <div className="w-1/2 bg-[#7d67ff] text-white text-center rounded-full mt-7 py-1 cursor-pointer">
+            Upload File
+          </div>
         </label>
 
-        <input id="fileUpload" type="file" hidden onChange={(e) => handleFileUpload(e)} />
+        <input
+          id="fileUpload"
+          type="file"
+          hidden
+          onChange={(e) => handleFileUpload(e)}
+        />
       </div>
-      <div>
-        
-      </div>
+      <div></div>
+
+      {/* uploading progress */}
+      {isUploading && <ProgressBar progress={progress} file={file}/>}
     </div>
   );
 };

@@ -4,7 +4,7 @@ import Navbar from './components/Navbar'
 
 const App = () => {
   return (
-    <div className='bg-[#edeaff]'>
+    <div className='bg-[#edeafd]'>
       <Navbar />
       <SendPage />
     </div>
