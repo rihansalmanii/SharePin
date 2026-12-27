@@ -1,2 +1,15 @@
 @import "tailwindcss";
 
+#key {
+    border: 2px solid #d1c8ff;
+    outline: none;
+    transition: all ease 200ms;
+    border-radius: 5px;
+    padding: 5px;
+}
+
+#key:focus {
+    outline: none;
+    border: 2px solid #7d67ff;   
+    box-shadow:  0 0 0 1.5px #7d67ff;
+}
