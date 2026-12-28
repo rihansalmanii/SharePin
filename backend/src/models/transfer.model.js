@@ -24,7 +24,7 @@ const transferSchema = new Schema({
     },
     status: {
         type: String,
-        enum: ["waiting", "claimed", "completed"],
+        enum: ["waiting", "claimed", "completed", "deleting"],
         default: "waiting",
         required: true
     },

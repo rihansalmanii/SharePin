@@ -5,6 +5,7 @@ import { deleteFromB2, getDownloadURL, uploadOnB2 } from "../utils/backblazeb2.j
 import { generateValidPin } from "../utils/generateValidPin.js"
 import { Transfer } from "../models/transfer.model.js"
 
+
 const uploadFile = asyncHandler(async(req, res) => {
     const file = req.file
         
@@ -12,7 +13,7 @@ const uploadFile = asyncHandler(async(req, res) => {
 
     if(!response) {
         throw new ApiError(401, "failed file upload from controller")
-    }
+    }  
 
     const code = await generateValidPin()
 
@@ -25,8 +26,9 @@ const uploadFile = asyncHandler(async(req, res) => {
         connectionExpiresAt: new Date(Date.now() + 10 * 60 * 1000)
     })
     
+    console.log("file uploaded!")
 
-    res.status(200).json(new ApiResponse(200, {newTransfer}, "file uploaded successfully"))
+    res.status(200).json(new ApiResponse(200, newTransfer, "file uploaded successfully"))
 })
 
 const recieveFile = asyncHandler(async(req, res) => {
@@ -62,7 +64,7 @@ const recieveFile = asyncHandler(async(req, res) => {
     ).select("-code -status -createdAt -updatedAt")
 
     if(!data) {
-        throw new ApiError(401, "Invalid request")
+        throw new ApiError(401, "Invalid code")
     }
     
     const downloadLink = await getDownloadURL(data?.fileKey)
@@ -85,17 +87,24 @@ const deleteExpiredConnection = asyncHandler(async(req, res) => {
         throw new ApiError(400, "Code is required")
     }
 
-    const transfer = await Transfer.findOne({
+    const transfer = await Transfer.findOneAndUpdate({
         code,
         status: "waiting",
         connectionExpiresAt: {$lte: new Date()}
-    })
+    },
+    {
+        $set: {status: "deleting"}
+    },
+    {
+        returnDocument: 'after'
+    }
+)
 
     if(!transfer) {
         throw new ApiError(400, "Invalid Code")
     }
 
-    const deletionResponse = await deleteFromB2(transfer.fileKey)
+    await deleteFromB2(transfer.fileKey)
 
     await Transfer.findByIdAndDelete(transfer._id)
 
@@ -108,4 +117,4 @@ const deleteExpiredConnection = asyncHandler(async(req, res) => {
 
 
 
-export {uploadFile, recieveFile}
+export {uploadFile, recieveFile, deleteExpiredConnection}

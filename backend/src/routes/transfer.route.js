@@ -5,7 +5,7 @@ import { recieveFile, uploadFile } from "../controllers/transfer.controller.js"
 const router = Router()
 
 router.route("/upload").post(upload.single("file"), uploadFile)
-router.route("/receive").get(recieveFile)
+router.route("/receive").post(recieveFile)
 
 
 export default router
