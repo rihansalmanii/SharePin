@@ -2,19 +2,34 @@ import React from "react";
 
 import { IoMdArrowBack } from "react-icons/io";
 import Countdown from "./Countdown";
+import { useNavigate } from "react-router-dom";
+import { deleteConnection } from "../../api/fileApi";
 
 const ConnectionDetailCard = ({ code, connectionExpiresAt }) => {
 
-  const codeArr = code?.code.toString().split("");
-  console.log(codeArr);
+  const navigate = useNavigate()
 
+  const codeArr = code?.code.toString().split("");
+
+  const handleBack = async () => {
+    try {
+      const deleteResponse = await deleteConnection(code.code)
+      console.log(deleteResponse)
+      if(deleteResponse) {
+        navigate(-1)
+      }
+    } catch(err) {
+      console.log(err?.message || "deletion failed at handleback")
+    }
+
+  }
 
   return (
     <div className="h-fit w-[85%] shadow-2xl  mx-auto rounded-xl p-4">
       <div className="flex items-center gap-4 px-1">
-        <span>
+        <button onClick={handleBack}>
           <IoMdArrowBack color="#000" size={18} />
-        </span>
+        </button>
         <div>
           <p className="text-2xl font-bold">Waiting...</p>
         </div>

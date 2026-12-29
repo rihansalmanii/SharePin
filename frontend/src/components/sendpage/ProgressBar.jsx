@@ -7,14 +7,7 @@ const ProgressBar = ({ progress, file }) => {
 
   const navigate = useNavigate()
 
-  console.log(file);
-
-  file = {
-    name: "traffic-lights-scene",
-    size: "12345",
-    type: "png",
-  };
-
+  console.log("file:", file);
 
 
 

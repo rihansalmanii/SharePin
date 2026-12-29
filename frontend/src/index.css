@@ -1,7 +1,17 @@
 @import "tailwindcss";
 
+* {
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+}
+
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
 #key {
-    border: 2px solid #d1c8ff;
+    border: 1px solid #d1c8ff;
     outline: none;
     transition: all ease 200ms;
     border-radius: 5px;
@@ -10,6 +20,6 @@
 
 #key:focus {
     outline: none;
-    border: 2px solid #7d67ff;   
+    border: 1px solid #7d67ff;   
     box-shadow:  0 0 0 1.5px #7d67ff;
 }

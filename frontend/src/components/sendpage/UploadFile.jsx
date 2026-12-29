@@ -5,11 +5,15 @@ import { useState } from "react";
 import { MdOutlineCloudUpload } from "react-icons/md";
 import { uploadFile } from "../../api/fileApi";
 import ProgressBar from "./ProgressBar";
+import { useNavigate } from "react-router-dom";
 
 const UploadFile = () => {
+
   const [file, setFile] = useState(null);
   const [progress, setProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
+
+  const navigate = useNavigate();
 
   const handleFileUpload = async (e) => {
     e.preventDefault();
@@ -17,7 +21,6 @@ const UploadFile = () => {
     const formData = new FormData();
 
     const selectedFile = e.target.files[0];
-    console.log(selectedFile.size);
 
     if (selectedFile.size > 104857600) {
       console.log("file size exceeds");
@@ -25,7 +28,6 @@ const UploadFile = () => {
       return;
     }
 
-    console.log(selectedFile);
     setFile(selectedFile);
     formData.append("file", selectedFile);
     setIsUploading(true);
@@ -38,8 +40,12 @@ const UploadFile = () => {
         );
         setProgress(percentage);
       });
-      console.log(uploadResponse);
+      console.log(uploadResponse.data);
       setIsUploading(false);
+
+      navigate(`/connection/${uploadResponse?.data.code}`, {
+        state: {uploadResponse}
+      });
     } catch (err) {
       console.log(err?.message || "upload failed from frontend");
     } finally {
@@ -53,11 +59,11 @@ const UploadFile = () => {
   }
 
   return (
-    <div className="p-10 h-screen ">
+    <div className=" h-fit w-full">
       <div className="border border-dashed border-black/30 w-full h-fit py-8 rounded-lg">
         <label
           htmlFor="fileUpload"
-          className="w-[90%] h-[80%] mx-auto flex items-center justify-center flex-col"
+          className="w-[90%] h-fit mx-auto flex items-center justify-center flex-col"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -96,7 +102,7 @@ const UploadFile = () => {
       <div></div>
 
       {/* uploading progress */}
-      {isUploading && <ProgressBar progress={progress} file={file}/>}
+      {isUploading && <ProgressBar progress={progress} file={file} />}
     </div>
   );
 };
