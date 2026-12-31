@@ -32,4 +32,14 @@ const deleteConnection = async (code) => {
     }
 }
 
-export {uploadFile, getFile, deleteConnection}
+const getStatus = async(code) => {
+    try {
+        const response = await axios.get(`${api}/get-status/${code}`)
+
+        return response.data.data.transfer
+    } catch(err) {
+        console.log(err?.message || "status fetching failed at frontend")
+    }
+}
+
+export {uploadFile, getFile, deleteConnection, getStatus}
