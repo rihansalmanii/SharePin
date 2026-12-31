@@ -161,4 +161,22 @@ const deleteConnection = asyncHandler(async (req, res) => {
 
 });
 
-export { uploadFile, recieveFile, autoDeleteExpiredConnection, deleteConnection };
+const getTransferStatus = asyncHandler(async(req, res) => {
+  const {code} = req.params
+
+  if(!code || code.length < 6) {
+    throw new ApiError(400, "code is required of length 6")
+  }
+
+  const transfer = await Transfer.findOne({code}).select("-code -fileSize -fileKey -connectionExpireAt -fileType -downloadExpiresAt")
+
+
+  if(!transfer) {
+    throw new ApiError(400, "Invalid code as no such transfer")
+  }
+
+  return res.status(200).json(new ApiResponse(200, {transfer}, "transfer fetched successfully"))
+
+})
+
+export { uploadFile, recieveFile, autoDeleteExpiredConnection, deleteConnection, getTransferStatus };
