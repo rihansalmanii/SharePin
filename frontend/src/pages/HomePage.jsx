@@ -1,6 +1,6 @@
 import React from 'react'
-import UploadFile from '../components/sendpage/UploadFile'
-import CodeReceive from '../components/sendpage/CodeReceive'
+import UploadFile from '../components/homepage/UploadFile'
+import CodeReceive from '../components/homepage/CodeReceive'
 
 
 
