@@ -7,7 +7,7 @@ const ReceivePage = () => {
     const receiveResponse = useLocation()
 
   return (
-    <div className='p-6'>
+    <div className='h-full w-full p-6'>
        <ReceivedFilesCard data={receiveResponse.state}/>
     </div>
   )

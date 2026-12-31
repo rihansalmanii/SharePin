@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { deleteConnection, getStatus } from "../../api/fileApi";
 
 const ConnectionDetailCard = ({ code, connectionExpiresAt }) => {
+
   const [isClaimed, setIsClaimed] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
 
@@ -71,6 +72,8 @@ const ConnectionDetailCard = ({ code, connectionExpiresAt }) => {
     return () => clearInterval(statusInterval);
   }, [code?.code]);
 
+
+
   return (
     <div className="h-fit w-[85%] shadow-2xl  mx-auto rounded-xl p-4">
       {isChecking ? (
@@ -80,7 +83,7 @@ const ConnectionDetailCard = ({ code, connectionExpiresAt }) => {
       ) : isClaimed ? (
         <div className="h-[30vh] w-full flex flex-col ">
           <div className="text-3xl flex items-center justify-center font-semibold h-[80%] w-full">
-            <p >Claimed</p>
+            <p>Claimed</p>
           </div>
           <div className="bg-[#7d67ff] w-full text-center text-white rounded-md py-1 font-semibold">
             <button onClick={() => navigate("/")}>Go back</button>
@@ -100,7 +103,7 @@ const ConnectionDetailCard = ({ code, connectionExpiresAt }) => {
             <p className="leading-3.5 text-sm">
               Enter the 6-digit key on the receiving device
             </p>
-            <Countdown connectionExpiresAt={connectionExpiresAt} />
+            <Countdown connectionExpiresAt={connectionExpiresAt} code={code?.code} />
           </div>
 
           {/* code */}

@@ -42,4 +42,14 @@ const getStatus = async(code) => {
     }
 }
 
-export {uploadFile, getFile, deleteConnection, getStatus}
+const deleteExpiredConnection = async (code) => {
+    try {
+        const response = await axios.post(`${api}/delete-connection/${code}`)
+
+        return response;
+    } catch (err) {
+        console.log(err?.message || "auto deletion failed at frontend")
+    }
+}
+
+export { uploadFile, getFile, deleteConnection, getStatus, deleteExpiredConnection }

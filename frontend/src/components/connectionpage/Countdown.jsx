@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from "react";
+import { deleteExpiredConnection } from "../../api/fileApi";
+import { useNavigate } from "react-router-dom";
 
-const Countdown = ({ connectionExpiresAt }) => {
+const Countdown = ({ connectionExpiresAt, code }) => {
   const [remainingTime, setRemainingTime] = useState(null);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     let remainingTimeInterval;
+    const deletionTriggered = { current: false };
 
     const calculateRemainingTime = () => {
       const expiryTime = new Date(connectionExpiresAt).getTime();
@@ -12,25 +17,40 @@ const Countdown = ({ connectionExpiresAt }) => {
 
       const rt = Math.max(0, expiryTime - currentTime);
 
-      if (rt <= 0) {
-        clearInterval(remainingTimeInterval);
-      }
-
       setRemainingTime(rt);
 
       return rt;
     };
 
-    let remT = calculateRemainingTime();
+    const deleteConnection = async () => {
+      if (deletionTriggered.current) return;
 
-    if (remT > 0) {
-      remainingTimeInterval = setInterval(() => {
-        calculateRemainingTime();
-      }, 1000);
-    }
+      deletionTriggered.current = true;
+      clearInterval(remainingTimeInterval);
+
+      try {
+        const response = await deleteExpiredConnection(code);
+        console.log(response)
+        navigate("/")
+      } catch (err) {
+        console.log(err?.message || "failed");
+      }
+    };
+
+    const checkExpiry = async () => {
+      const remT = calculateRemainingTime();
+
+      if (remT <= 0) {
+        await deleteConnection();
+      }
+    };
+
+    checkExpiry()
+
+    remainingTimeInterval = setInterval(checkExpiry, 1000);
 
     return () => clearInterval(remainingTimeInterval);
-  }, [connectionExpiresAt]);
+  }, [connectionExpiresAt, code, navigate]);
 
   let minutes = Math.floor(remainingTime / 60000);
   let seconds = Math.floor((remainingTime % 60000) / 1000);
